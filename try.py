@@ -1,12 +1,25 @@
-import streamlit as st
-import pandas as pd
-import numpy as np
-st.title("Hello, Streamlit!")
-st.markdown("Have a great day!")
-st.write("*This is* **CST 1510** class")
-st.markdown("*`This` is* **CST 1510** class")
+import sqlite3
 
-data=pd.DataFrame(np.random.randn(20,3), columns = ["A", "B", "C"])
-st.write(data)
-st.line_chart(data)
-st.write("HI")
+# Подключаемся к базе
+conn = sqlite3.connect("database.db")
+cursor = conn.cursor()
+
+# Создаём таблицу users
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL,
+    role TEXT DEFAULT 'user'
+)
+""")
+
+# Добавляем тестового пользователя
+cursor.execute("""
+INSERT INTO users (username, role)
+VALUES (?, ?)
+""", ("alice", "admin"))
+
+conn.commit()
+conn.close()
+
+print("Таблица создана и пользователь добавлен!")
